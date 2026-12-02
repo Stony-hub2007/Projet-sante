@@ -129,5 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </section>
 
     </div>
+
+    <script src="javascript.js"></script>
 </body>
 </html>
