@@ -1,0 +1,36 @@
+name: CI Projet Sante
+on:
+  push:
+  pull_request:
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - name: Lint
+        run: php tests/lint.php
+  tests:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - name: Tests
+        run: php tests/run.php
+  docker:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image
+        run: docker build -t projet-sante:test .
+      - name: Lancer le conteneur et tester la page d'accueil
+        run: |
+          docker run -d -p 8080:80 --name app projet-sante:test
+          sleep 5
+          curl -f http://localhost:8080/
